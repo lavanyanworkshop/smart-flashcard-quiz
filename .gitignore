@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+client/node_modules
+backend/node_modules
+backend/database.sqlite
+**/database.sqlite
+.env
+dist
+**/dist

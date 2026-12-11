@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Acadify AI — turn notes into flashcards and quizzes. Static UI demo." />
+  <title>Acadify AI — Smart Flashcards &amp; Quizzes</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ================= Top navigation ================= -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎓</div>
+        <div>
+          <span class="brand-name">Acadify AI</span>
+          <span class="brand-tag">Smart Flashcards &amp; Quizzes</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="App views">
+        <button class="nav-tab active" data-view="create" role="tab" aria-selected="true">
+          <span aria-hidden="true">✨</span> Create
+        </button>
+        <button class="nav-tab" data-view="flashcards" role="tab" aria-selected="false">
+          <span aria-hidden="true">🗂️</span> Flashcards <span class="badge" id="cardCountBadge">0</span>
+        </button>
+        <button class="nav-tab" data-view="quiz" role="tab" aria-selected="false">
+          <span aria-hidden="true">🎯</span> Quiz <span class="badge" id="quizCountBadge">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="reward-pill streak" id="streakBadgeBtn" title="Daily streak &amp; rewards" aria-label="Daily streak and rewards">
+          🔥 <span id="topbarStreakVal">0d</span>
+        </button>
+        <button class="reward-pill coins" id="coinsBadgeBtn" title="Coins &amp; daily rewards" aria-label="Coins and daily rewards">
+          🪙 <span id="topbarCoinsVal">0</span>
+        </button>
+        <button class="icon-btn" id="decksDrawerBtn" title="Saved decks" aria-label="Saved decks">
+          📚 <span class="hide-sm">Decks</span>
+        </button>
+        <button class="icon-btn" id="settingsBtn" title="Display settings" aria-label="Display settings">
+          ⚙️
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle dark / light mode" aria-label="Toggle theme">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= Main content ================= -->
+    <main class="main-content">
+      <!-- ========== VIEW 1: CREATE ========== -->
+      <section id="view-create" class="view active" aria-labelledby="createHeading">
+        <div class="game-banner" role="banner">
+          <div class="game-banner-left">
+            <span class="game-banner-emoji" aria-hidden="true">🎮</span>
+            <div>
+              <strong class="game-banner-title">Are you ready for the game?</strong>
+              <span class="game-banner-sub">Build your deck, keep your daily streak alive, and earn coins!</span>
+            </div>
+          </div>
+          <div class="game-banner-actions">
+            <button class="banner-claim-btn secondary" id="bannerReminderBtn">⏰ Set Reminder</button>
+            <button class="banner-claim-btn" id="bannerDailyBtn">🔥 Daily Rewards</button>
+          </div>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="hero-header hero-copy">
+            <h1 id="createHeading">Turn your notes into <span class="gradient-text">smart flashcards &amp; quizzes</span></h1>
+            <p>Paste your study notes or upload a document. Everything runs right in your browser — no sign-up needed.</p>
+            <div class="hero-feature-pills">
+              <span class="feature-pill">⚡ Instant notes → cards</span>
+              <span class="feature-pill">🔥 Daily streaks &amp; coins</span>
+              <span class="feature-pill">🎯 Smart quizzes</span>
+            </div>
+          </div>
+
+          <div class="hero-preview-wrap">
+            <div class="mini-topic-bar" role="tablist" aria-label="Preview topics">
+              <button type="button" class="mini-topic-btn active" data-hero-topic="biology">🧬 Biology</button>
+              <button type="button" class="mini-topic-btn" data-hero-topic="coding">💻 Coding</button>
+              <button type="button" class="mini-topic-btn" data-hero-topic="space">🚀 Space</button>
+              <button type="button" class="mini-topic-btn" data-hero-topic="history">🏛️ History</button>
+            </div>
+
+            <div class="mini-card-stage">
+              <div id="heroMiniCard" class="mini-flashcard" tabindex="0" role="button" aria-label="Sample flashcard. Click to flip.">
+                <div class="mini-card-face mini-card-front">
+                  <span class="card-pill" id="heroCardTopicPill">🧬 Biology</span>
+                  <div class="mini-card-text" id="heroCardFrontText">What is the powerhouse of the cell that produces ATP?</div>
+                  <span class="card-hint">Click card to reveal answer ↻</span>
+                </div>
+                <div class="mini-card-face mini-card-back">
+                  <span class="card-pill answer">Answer</span>
+                  <div class="mini-card-text" id="heroCardBackText">Mitochondria — generates most of the cell's ATP through cellular respiration.</div>
+                  <span class="card-hint">Pick another topic above or click to flip back</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mini-quiz-teaser">
+              <div class="mini-quiz-strip">
+                <span class="mini-quiz-title">🎯 Quiz Session</span>
+                <span class="mini-quiz-meta">MCQ &amp; T/F • 🔥 Streaks • +5 🪙 / answer</span>
+              </div>
+              <div class="mini-quiz-q" id="heroQuizQuestion">Quick Check: Which organelle produces ATP?</div>
+              <div class="mini-quiz-options" id="heroQuizOptions"></div>
+              <div class="mini-quiz-footer">
+                <span id="heroQuizFeedback" class="muted-label">Pick an answer to test yourself!</span>
+                <button type="button" id="heroLaunchQuizBtn" class="text-btn">🚀 Start Full Quiz →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="create-grid">
+          <!-- Left: input -->
+          <div class="card input-panel">
+            <div class="input-mode-tabs" role="tablist" aria-label="Input method">
+              <button class="mode-tab active" data-input-mode="paste" role="tab" aria-selected="true">📝 Paste Notes</button>
+              <button class="mode-tab" data-input-mode="upload" role="tab" aria-selected="false">📄 Upload PDF / Doc</button>
+            </div>
+
+            <div id="input-paste" class="input-pane active">
+              <div class="pane-toolbar">
+                <label for="deckTitleInput" class="sr-only">Deck title</label>
+                <input type="text" id="deckTitleInput" class="title-input" placeholder="Deck title (e.g., Biology Chapter 4)..." />
+                <div class="sample-pills">
+                  <span class="muted-label">Try sample:</span>
+                  <button class="pill-btn" data-sample="biology">🧬 Biology</button>
+                  <button class="pill-btn" data-sample="javascript">💻 JavaScript</button>
+                  <button class="pill-btn" data-sample="history">🏛️ History</button>
+                </div>
+              </div>
+
+              <label for="notesTextarea" class="sr-only">Study notes</label>
+              <textarea id="notesTextarea" class="notes-textarea" placeholder="Paste your notes, definitions, bullet points, or textbook paragraphs here...
+
+Examples that work great:
+• Photosynthesis: The process by which green plants convert sunlight into chemical energy.
+• Mitochondria - The powerhouse of the cell, responsible for producing ATP.
+• What is osmosis? The movement of water molecules across a semipermeable membrane.
+
+Or just paste regular paragraphs and headings!"></textarea>
+
+              <div class="textarea-footer">
+                <span id="charWordCount" class="muted-label">0 words • 0 characters</span>
+                <button class="text-btn" id="clearNotesBtn">Clear</button>
+              </div>
+            </div>
+
+            <div id="input-upload" class="input-pane">
+              <div class="dropzone" id="fileDropzone" tabindex="0" role="button" aria-label="Upload a text, markdown, CSV, or PDF file">
+                <input type="file" id="fileInput" accept=".pdf,.txt,.md,.csv" hidden />
+                <div class="dropzone-icon" aria-hidden="true">📁</div>
+                <h3>Drag &amp; drop your file here</h3>
+                <p>Supports <strong>.TXT</strong>, <strong>.MD</strong>, and <strong>.CSV</strong> in this static demo</p>
+                <button type="button" class="secondary-btn" id="browseFileBtn">Browse Files</button>
+              </div>
+
+              <div id="fileStatusBox" class="file-status hidden">
+                <div class="file-status-info">
+                  <span id="fileNameLabel" class="file-name"></span>
+                  <span id="fileMetaLabel" class="muted-label"></span>
+                </div>
+                <button class="text-btn" id="removeFileBtn">Remove</button>
+              </div>
+
+              <div id="extractedPreviewBox" class="extracted-preview hidden">
+                <label class="muted-label" for="extractedTextarea">Extracted text preview (editable):</label>
+                <textarea id="extractedTextarea" class="notes-textarea compact"></textarea>
+              </div>
+            </div>
+
+            <div class="generate-bar">
+              <div class="gen-options">
+                <label class="select-group">
+                  <span>Max cards:</span>
+                  <select id="maxCardsSelect">
+                    <option value="10">10</option>
+                    <option value="20" selected>20</option>
+                    <option value="35">35</option>
+                    <option value="50">50</option>
+                  </select>
+                </label>
+                <label class="select-group">
+                  <span>Engine:</span>
+                  <select id="engineSelect">
+                    <option value="local" selected>⚡ Smart Local (demo)</option>
+                  </select>
+                </label>
+              </div>
+
+              <button id="generateBtn" class="primary-btn">
+                <span id="generateBtnText">Generate Flashcards &amp; Quiz</span>
+              </button>
+            </div>
+            <div id="generateStatus" class="status-banner hidden" role="status" aria-live="polite"></div>
+          </div>
+
+          <!-- Right: live deck preview -->
+          <div class="card preview-panel">
+            <div class="panel-header">
+              <h2>Current Deck</h2>
+              <div class="panel-actions">
+                <button class="secondary-btn sm" id="addCardModalBtn">+ Add Card</button>
+                <button class="secondary-btn sm" id="exportDeckBtn" title="Export deck as JSON">⬇ Export</button>
+              </div>
+            </div>
+
+            <div id="emptyDeckState" class="empty-state hidden">
+              <div class="empty-icon" aria-hidden="true">🧠</div>
+              <h3>No flashcards yet</h3>
+              <p>Paste notes or upload a document on the left and click <strong>Generate</strong> to build your study deck.</p>
+            </div>
+
+            <div id="deckSummaryBox" class="deck-summary">
+              <div class="stats-row">
+                <div class="stat-chip">
+                  <strong id="statTotalCards">0</strong>
+                  <span>Cards</span>
+                </div>
+                <div class="stat-chip">
+                  <strong id="statMastered">0</strong>
+                  <span>Mastered</span>
+                </div>
+                <div class="stat-chip">
+                  <strong id="statQuizReady">0</strong>
+                  <span>Quiz Qs</span>
+                </div>
+              </div>
+
+              <div class="quick-launch">
+                <button class="primary-btn full" id="startFlashcardsBtn">🗂️ Study Flashcards</button>
+                <button class="secondary-btn full" id="startQuizBtn">🎯 Take Quiz</button>
+              </div>
+
+              <div class="card-list-header">
+                <span>Generated Cards</span>
+                <button class="text-btn" id="saveDeckBtn">💾 Save Deck</button>
+              </div>
+              <ul id="previewCardList" class="preview-card-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW 2: FLASHCARDS ========== -->
+      <section id="view-flashcards" class="view" aria-labelledby="studyDeckTitle">
+        <div id="flashcardsEmpty" class="card empty-view-card hidden">
+          <div class="empty-icon" aria-hidden="true">🗂️</div>
+          <h2>No flashcards loaded</h2>
+          <p>Generate a deck from your notes or load a saved deck first.</p>
+          <button class="primary-btn" data-goto="create">Go to Create</button>
+        </div>
+
+        <div id="flashcardsWorkspace" class="study-workspace">
+          <div class="study-header">
+            <div>
+              <h2 id="studyDeckTitle">Study Deck</h2>
+              <span id="studyProgressText" class="muted-label">Card 1 of 8</span>
+            </div>
+            <div class="study-controls">
+              <button class="secondary-btn sm" id="shuffleCardsBtn">🔀 Shuffle</button>
+              <button class="secondary-btn sm" id="resetProgressBtn">↺ Reset Mastery</button>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-label="Deck progress" aria-valuemin="0" aria-valuemax="100">
+            <div id="studyProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+
+          <div class="flashcard-stage">
+            <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flashcard. Press Space or click to flip.">
+              <div class="flashcard-face flashcard-front">
+                <span class="card-pill" id="cardCategoryPill">Concept</span>
+                <div class="card-text" id="cardFrontText">Front</div>
+                <span class="card-hint">Click or press <kbd>Space</kbd> to flip</span>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <span class="card-pill answer">Answer</span>
+                <div class="card-text" id="cardBackText">Back</div>
+                <span class="card-hint">Rate your recall below</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="study-footer">
+            <button class="secondary-btn" id="prevCardBtn">← Prev</button>
+
+            <div class="srs-buttons" id="srsButtons">
+              <button class="srs-btn again" data-rating="again" title="Shortcut: 1">
+                <span>🔁 Again</span>
+                <small>Review soon</small>
+              </button>
+              <button class="srs-btn good" data-rating="good" title="Shortcut: 2">
+                <span>👍 Good</span>
+                <small>Got it</small>
+              </button>
+              <button class="srs-btn easy" data-rating="easy" title="Shortcut: 3">
+                <span>⚡ Easy</span>
+                <small>Mastered</small>
+              </button>
+            </div>
+
+            <button class="secondary-btn" id="nextCardBtn">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== VIEW 3: QUIZ ========== -->
+      <section id="view-quiz" class="view" aria-labelledby="quizHeading">
+        <div id="quizEmpty" class="card empty-view-card hidden">
+          <div class="empty-icon" aria-hidden="true">🎯</div>
+          <h2>No quiz available yet</h2>
+          <p>Generate flashcards from your notes to automatically build an interactive quiz.</p>
+          <button class="primary-btn" data-goto="create">Go to Create</button>
+        </div>
+
+        <div id="quizWorkspace" class="quiz-workspace">
+          <div id="quizSetupCard" class="card quiz-card">
+            <h2 id="quizHeading">Configure Your Quiz</h2>
+            <p class="muted-label">Questions are automatically generated from your current deck.</p>
+
+            <div class="quiz-setup-grid">
+              <label class="select-group vertical">
+                <span>Number of questions</span>
+                <select id="quizLengthSelect">
+                  <option value="5">5 Questions</option>
+                  <option value="10" selected>10 Questions</option>
+                  <option value="15">15 Questions</option>
+                  <option value="all">All Available</option>
+                </select>
+              </label>
+
+              <label class="select-group vertical">
+                <span>Question format</span>
+                <select id="quizTypeSelect">
+                  <option value="mixed" selected>Mixed (Multiple Choice &amp; True/False)</option>
+                  <option value="mcq">Multiple Choice Only</option>
+                  <option value="tf">True / False Only</option>
+                </select>
+              </label>
+            </div>
+
+            <button id="beginQuizBtn" class="primary-btn">Start Quiz 🚀</button>
+          </div>
+
+          <div id="quizActiveCard" class="card quiz-card hidden">
+            <div class="quiz-topbar">
+              <span id="quizQuestionCounter" class="muted-label">Question 1 of 10</span>
+              <div class="quiz-score-pills">
+                <span class="streak-pill" id="quizStreakPill">🔥 Streak: 0</span>
+                <span class="score-pill" id="quizScorePill">Score: 0</span>
+              </div>
+            </div>
+
+            <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100">
+              <div id="quizProgressBar" class="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <div class="quiz-question-box">
+              <span class="card-pill" id="quizTypeBadge">Multiple Choice</span>
+              <h3 id="quizQuestionText">Question goes here?</h3>
+            </div>
+
+            <div id="quizOptionsList" class="quiz-options"></div>
+
+            <div id="quizFeedbackBox" class="quiz-feedback hidden">
+              <p id="quizFeedbackText"></p>
+              <button id="quizNextBtn" class="primary-btn">Next Question →</button>
+            </div>
+          </div>
+
+          <div id="quizResultsCard" class="card quiz-card hidden">
+            <div class="results-header">
+              <div class="results-trophy" id="resultsEmoji">🏆</div>
+              <h2 id="resultsHeadline">Quiz Complete!</h2>
+              <p id="resultsSubtext" class="muted-label"></p>
+            </div>
+
+            <div class="results-stats">
+              <div class="stat-chip">
+                <strong id="finalScoreVal">0%</strong>
+                <span>Accuracy</span>
+              </div>
+              <div class="stat-chip">
+                <strong id="finalCorrectVal">0/0</strong>
+                <span>Correct</span>
+              </div>
+              <div class="stat-chip">
+                <strong id="finalBestStreakVal">0</strong>
+                <span>Best Streak</span>
+              </div>
+            </div>
+
+            <div id="missedReviewBox" class="missed-review hidden">
+              <h3>Review Missed Questions</h3>
+              <ul id="missedList" class="missed-list"></ul>
+            </div>
+
+            <div class="results-actions">
+              <button id="retakeQuizBtn" class="primary-btn">🔄 Retake Quiz</button>
+              <button id="studyMissedBtn" class="secondary-btn">🗂️ Study Flashcards</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <strong>Acadify AI</strong> — static UI demo. Progress stays in this browser tab.
+    </footer>
+  </div>
+
+  <!-- ================= Saved decks ================= -->
+  <div id="decksModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="decksModalTitle">
+    <div class="modal-backdrop" data-close-modal="decksModal"></div>
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h2 id="decksModalTitle">📚 Saved Decks</h2>
+        <button class="icon-btn" data-close-modal="decksModal" aria-label="Close">✕</button>
+      </div>
+      <ul id="savedDecksList" class="saved-decks-list"></ul>
+    </div>
+  </div>
+
+  <!-- ================= Add card ================= -->
+  <div id="addCardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="addCardModalTitle">
+    <div class="modal-backdrop" data-close-modal="addCardModal"></div>
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h2 id="addCardModalTitle">+ Add Flashcard</h2>
+        <button class="icon-btn" data-close-modal="addCardModal" aria-label="Close">✕</button>
+      </div>
+      <form id="addCardForm" class="modal-form">
+        <label class="select-group vertical">
+          <span>Front (question / term)</span>
+          <textarea id="newCardFront" rows="3" required placeholder="e.g., What is ATP?"></textarea>
+        </label>
+        <label class="select-group vertical">
+          <span>Back (answer / definition)</span>
+          <textarea id="newCardBack" rows="3" required placeholder="e.g., Adenosine triphosphate, the primary energy carrier in cells."></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" data-close-modal="addCardModal">Cancel</button>
+          <button type="submit" class="primary-btn">Add Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= Display settings ================= -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-backdrop" data-close-modal="settingsModal"></div>
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">⚙️ Display Settings</h2>
+        <button class="icon-btn" data-close-modal="settingsModal" aria-label="Close">✕</button>
+      </div>
+      <p class="muted-label">Choose how Acadify looks. Your theme is remembered in this browser.</p>
+
+      <div class="theme-options">
+        <button class="theme-option active" data-theme-choice="light">
+          <span class="theme-swatch" aria-hidden="true">
+            <span style="background:#e0f2fe"></span><span style="background:#ffffff"></span><span style="background:#0284c7"></span>
+          </span>
+          ☀️ Light
+        </button>
+        <button class="theme-option" data-theme-choice="dark">
+          <span class="theme-swatch" aria-hidden="true">
+            <span style="background:#0b1120"></span><span style="background:#111827"></span><span style="background:#38bdf8"></span>
+          </span>
+          🌙 Dark
+        </button>
+      </div>
+
+      <div class="settings-note">
+        <strong>Static demo:</strong> decks, coins, and streak data live in memory for this session. Exported decks download as JSON files.
+      </div>
+
+      <div class="modal-actions" style="margin-top: 1rem">
+        <button type="button" class="secondary-btn" data-close-modal="settingsModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Rewards ================= -->
+  <div id="rewardsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rewardsModalTitle">
+    <div class="modal-backdrop" data-close-modal="rewardsModal"></div>
+    <div class="modal-content card rewards-modal-content">
+      <div class="modal-header">
+        <h2 id="rewardsModalTitle">🔥 Daily Streak &amp; Coins</h2>
+        <button class="icon-btn" data-close-modal="rewardsModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="rewards-summary">
+        <div class="reward-stat-box">
+          <span class="reward-stat-icon" aria-hidden="true">🔥</span>
+          <strong id="modalStreakCount">0 Days</strong>
+          <small>Current Streak</small>
+        </div>
+        <div class="reward-stat-box">
+          <span class="reward-stat-icon" aria-hidden="true">🪙</span>
+          <strong id="modalCoinsCount">0</strong>
+          <small>Total Coins</small>
+        </div>
+      </div>
+
+      <div class="streak-calendar-label">7-Day Streak Bonus</div>
+      <div id="streakCalendar" class="streak-calendar"></div>
+
+      <button id="claimDailyBtn" class="primary-btn full">🎁 Claim Daily Reward</button>
+      <p id="dailyClaimStatus" class="muted-label claim-status-text"></p>
+
+      <div class="earn-more-box">
+        <strong>How to earn more coins:</strong>
+        <ul>
+          <li><span>🎁 Daily check-in</span><span>+20 to +100 🪙</span></li>
+          <li><span>🗂️ Rate a flashcard</span><span>+2 🪙</span></li>
+          <li><span>🎯 Correct quiz answer</span><span>+5 🪙</span></li>
+          <li><span>🏆 Finish a quiz</span><span>+15 🪙</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Reminder ================= -->
+  <div id="reminderModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reminderModalTitle">
+    <div class="modal-backdrop" data-close-modal="reminderModal"></div>
+    <div class="modal-content card">
+      <div class="modal-header">
+        <h2 id="reminderModalTitle">⏰ Study Reminder</h2>
+        <button class="icon-btn" data-close-modal="reminderModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="reminder-section standalone">
+        <div class="reminder-header">
+          <strong>Daily study alert</strong>
+          <label class="toggle-switch">
+            <input type="checkbox" id="reminderEnabledToggle" />
+            <span>Active</span>
+          </label>
+        </div>
+        <div class="reminder-form-row">
+          <label class="select-group vertical">
+            <span>Reminder time</span>
+            <input type="time" id="reminderTimeInput" value="19:00" />
+          </label>
+          <label class="select-group vertical">
+            <span>Pop-up message</span>
+            <input type="text" id="reminderMsgInput" value="Time to study! Are you ready for the game?" maxlength="100" />
+          </label>
+        </div>
+        <div class="reminder-actions">
+          <button type="button" id="saveReminderBtn" class="primary-btn sm">💾 Save Reminder</button>
+          <button type="button" id="testReminderBtn" class="secondary-btn sm">🔔 Test Pop-up</button>
+          <button type="button" id="downloadIcsBtn" class="secondary-btn sm">📅 Phone Calendar (.ics)</button>
+        </div>
+        <p id="reminderStatusText" class="muted-label reminder-status-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="reminderPopupModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reminderPopupTitle">
+    <div class="modal-backdrop" data-close-modal="reminderPopupModal"></div>
+    <div class="modal-content card reminder-popup-card">
+      <div class="reminder-popup-icon" aria-hidden="true">⏰</div>
+      <h2 id="reminderPopupTitle">Study Reminder!</h2>
+      <p id="reminderPopupMessage">Time to study! Are you ready for the game?</p>
+      <div class="results-actions">
+        <button type="button" id="reminderSnoozeBtn" class="secondary-btn">⏱ Snooze 10m</button>
+        <button type="button" id="reminderStartBtn" class="primary-btn">🎮 Let's Play!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Deck complete ================= -->
+  <div id="deckCompleteModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="deckCompleteTitle">
+    <div class="modal-backdrop" data-close-modal="deckCompleteModal"></div>
+    <div class="modal-content card reminder-popup-card">
+      <div class="reminder-popup-icon" aria-hidden="true">🎉</div>
+      <h2 id="deckCompleteTitle">Flashcards Complete!</h2>
+      <p id="deckCompleteMsg">You've reviewed all cards in this deck. Ready for the quiz session?</p>
+      <div class="results-actions">
+        <button type="button" id="reviewAgainBtn" class="secondary-btn">🔄 Review Again</button>
+        <button type="button" id="goToQuizSessionBtn" class="primary-btn">🎯 Start Quiz Session</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="coinToast" class="coin-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
